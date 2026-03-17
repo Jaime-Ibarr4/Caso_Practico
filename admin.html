@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Panel Admin — Florería Bloom</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a class="navbar-brand" href="dashboard.html">🌸 <span>Bloom</span></a>
+    <div class="navbar-menu">
+      <a class="nav-link" href="dashboard.html">🏠 Catálogo</a>
+      <a class="nav-link" href="editor.html">✏️ Editor</a>
+      <a class="nav-link active" href="admin.html">⚙️ Admin</a>
+    </div>
+    <div class="navbar-user">
+      <div class="profile-dropdown">
+        <div class="avatar" id="nav-avatar">?</div>
+        <div class="dropdown-menu">
+          <div class="dropdown-item" style="color:var(--text-muted);font-size:.78rem;pointer-events:none;" id="nav-user-name">Usuario</div>
+          <div class="dropdown-divider"></div>
+          <div class="dropdown-item" id="change-pass-btn">🔑 Cambiar contraseña</div>
+          <div class="dropdown-item" onclick="logout()">🚪 Cerrar sesión</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-wrapper">
+    <div class="container">
+      <div class="section-header">
+        <h1 class="section-title">⚙️ Panel de Administración</h1>
+      </div>
+
+      <!-- Stats row -->
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card glass"><div class="stat-number" id="stat-usuarios">-</div><div class="stat-label">👥 Usuarios</div></div>
+        <div class="stat-card glass"><div class="stat-number" id="stat-contenido">-</div><div class="stat-label">🌸 Productos</div></div>
+        <div class="stat-card glass"><div class="stat-number" id="stat-accesos">-</div><div class="stat-label">🔐 Accesos hoy</div></div>
+        <div class="stat-card glass"><div class="stat-number" id="stat-audit">-</div><div class="stat-label">📋 Acciones log</div></div>
+      </div>
+
+      <!-- Tabs -->
+      <div id="admin-tabs">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="tab-users">👥 Usuarios</button>
+          <button class="tab-btn" data-tab="tab-roles">🎭 Roles y Permisos</button>
+          <button class="tab-btn" data-tab="tab-access">🔐 Historial Acceso</button>
+          <button class="tab-btn" data-tab="tab-audit">📋 Auditoría</button>
+        </div>
+
+        <!-- TAB: USUARIOS -->
+        <div class="tab-pane active" id="tab-users">
+          <div class="filter-bar">
+            <input class="form-control" type="text" id="user-search" placeholder="🔍 Buscar usuario...">
+            <button class="btn btn-primary btn-sm" id="refresh-users-btn">↻ Actualizar</button>
+          </div>
+          <div class="glass" style="border-radius:var(--radius);overflow:hidden">
+            <div class="table-wrapper">
+              <table id="users-table">
+                <thead>
+                  <tr>
+                    <th>Usuario</th>
+                    <th>Roles</th>
+                    <th>Estado</th>
+                    <th>Registro</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="users-tbody">
+                  <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:2rem">Cargando...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: ROLES Y PERMISOS -->
+        <div class="tab-pane" id="tab-roles">
+          <div class="section-header" style="margin-bottom:1rem">
+            <h3>Roles del sistema</h3>
+            <button class="btn btn-primary btn-sm" id="new-role-btn">＋ Nuevo Rol</button>
+          </div>
+          <div class="roles-grid" id="roles-grid">
+            <div style="color:var(--text-muted);text-align:center;padding:2rem">Cargando...</div>
+          </div>
+        </div>
+
+        <!-- TAB: HISTORIAL ACCESO -->
+        <div class="tab-pane" id="tab-access">
+          <div class="glass" style="border-radius:var(--radius);overflow:hidden">
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr><th>Usuario</th><th>Email</th><th>IP</th><th>Resultado</th><th>Fecha</th></tr>
+                </thead>
+                <tbody id="access-tbody">
+                  <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:2rem">Cargando...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: AUDITORÍA -->
+        <div class="tab-pane" id="tab-audit">
+          <div class="glass" style="border-radius:var(--radius);overflow:hidden">
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr><th>Usuario</th><th>Acción</th><th>Tabla</th><th>Detalle</th><th>IP</th><th>Fecha</th></tr>
+                </thead>
+                <tbody id="audit-tbody">
+                  <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:2rem">Cargando...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /admin-tabs -->
+    </div>
+  </div>
+
+  <!-- Modal: Assign Role -->
+  <div class="modal-overlay" id="assign-role-modal">
+    <div class="modal-box glass">
+      <div class="modal-header">
+        <h3>🎭 Gestionar Roles</h3>
+        <button class="modal-close" id="close-assign-modal">×</button>
+      </div>
+      <div id="assign-user-info" style="margin-bottom:1rem;color:var(--text-secondary);font-size:.875rem"></div>
+      <div id="assign-roles-list" style="display:flex;flex-direction:column;gap:.6rem"></div>
+      <p style="font-size:.78rem;color:var(--text-muted);margin-top:1rem">Los cambios se aplican de inmediato.</p>
+    </div>
+  </div>
+
+  <!-- Modal: Role Form -->
+  <div class="modal-overlay" id="role-form-modal">
+    <div class="modal-box glass" style="max-width:640px;width:92vw">
+      <div class="modal-header">
+        <h3 id="role-form-title">Nuevo Rol</h3>
+        <button class="modal-close" id="close-role-modal">×</button>
+      </div>
+      <div id="role-alert" class="alert"></div>
+      <form id="role-form">
+        <input type="hidden" id="role-id">
+        <div class="form-group">
+          <label class="form-label">Nombre del rol *</label>
+          <input class="form-control" type="text" id="role-nombre" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Descripción</label>
+          <input class="form-control" type="text" id="role-desc">
+        </div>
+        <div class="form-group">
+          <label class="form-label" style="margin-bottom:.8rem">Permisos</label>
+          <table class="permission-matrix">
+            <thead>
+              <tr><th>Área</th><th>Lectura</th><th>Escritura</th><th>Eliminación</th></tr>
+            </thead>
+            <tbody id="perms-matrix"></tbody>
+          </table>
+        </div>
+        <div style="display:flex;gap:.6rem;margin-top:1rem">
+          <button type="submit" class="btn btn-primary" style="flex:1" id="role-save-btn">Guardar rol</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="cancel-role-btn">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div class="modal-overlay" id="change-pass-modal">
+    <div class="modal-box glass">
+      <div class="modal-header">
+        <h3>🔑 Cambiar Contraseña</h3>
+        <button class="modal-close" id="close-pass-modal">×</button>
+      </div>
+      <div id="change-pass-alert" class="alert"></div>
+      <form id="change-pass-form">
+        <div class="form-group">
+          <label class="form-label">Contraseña actual</label>
+          <input class="form-control" type="password" id="cp-actual" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nueva contraseña</label>
+          <input class="form-control" type="password" id="cp-nueva" placeholder="Mínimo 8 caracteres" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirmar nueva contraseña</label>
+          <input class="form-control" type="password" id="cp-confirm" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:.8rem" id="cp-btn">Actualizar contraseña</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="js/app.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

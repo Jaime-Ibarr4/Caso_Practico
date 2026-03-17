@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Editor de Catálogo — Florería Bloom</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .editor-grid { display: grid; grid-template-columns: 1fr 360px; gap: 1.5rem; align-items: start; }
+    @media(max-width:900px) { .editor-grid { grid-template-columns: 1fr; } }
+    .items-list { display: flex; flex-direction: column; gap: .8rem; }
+    .item-row { display: flex; align-items: center; gap: 1rem; padding: 1rem; border-radius: var(--radius-sm); background: var(--bg-card); border: 1px solid var(--border); transition: border-color var(--transition); }
+    .item-row:hover { border-color: var(--border-glow); }
+    .item-emoji { font-size: 2.2rem; flex-shrink: 0; }
+    .item-info { flex: 1; min-width: 0; }
+    .item-title { font-weight: 600; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-meta  { font-size: .78rem; color: var(--text-secondary); margin-top: .2rem; }
+    .item-actions { display: flex; gap: .4rem; flex-shrink: 0; }
+    .form-panel { position: sticky; top: calc(var(--nav-h) + 1.5rem); }
+    .preview-img { width: 100%; height: 140px; border-radius: var(--radius-sm); object-fit: cover; display: none; margin-bottom: .8rem; }
+    .preview-emoji { height: 140px; display: flex; align-items: center; justify-content: center; font-size: 5rem; background: rgba(255,107,157,0.06); border-radius: var(--radius-sm); margin-bottom: .8rem; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <a class="navbar-brand" href="dashboard.html">🌸 <span>Bloom</span></a>
+    <div class="navbar-menu">
+      <a class="nav-link" href="dashboard.html">🏠 Catálogo</a>
+      <a class="nav-link active" href="editor.html">✏️ Editor</a>
+      <a class="nav-link" href="admin.html" id="admin-link" style="display:none">⚙️ Admin</a>
+    </div>
+    <div class="navbar-user">
+      <div class="profile-dropdown">
+        <div class="avatar" id="nav-avatar">?</div>
+        <div class="dropdown-menu">
+          <div class="dropdown-item" style="color:var(--text-muted);font-size:.78rem;pointer-events:none;" id="nav-user-name">Usuario</div>
+          <div class="dropdown-divider"></div>
+          <div class="dropdown-item" id="change-pass-btn">🔑 Cambiar contraseña</div>
+          <div class="dropdown-item" onclick="logout()">🚪 Cerrar sesión</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-wrapper">
+    <div class="container">
+      <div class="section-header" style="margin-bottom:1.5rem">
+        <h1 class="section-title">✏️ Editor de Catálogo</h1>
+      </div>
+      <div class="editor-grid">
+        <!-- Lista -->
+        <div>
+          <div style="display:flex;gap:.5rem;margin-bottom:1rem;">
+            <input class="form-control" type="text" id="search-input" placeholder="🔍 Buscar...">
+          </div>
+          <div class="items-list" id="items-list">
+            <div style="color:var(--text-muted);text-align:center;padding:2rem">Cargando...</div>
+          </div>
+        </div>
+
+        <!-- Form Panel -->
+        <div class="form-panel glass" style="padding:1.5rem;border-radius:var(--radius);">
+          <h3 id="form-title" style="margin-bottom:1.2rem">Nuevo artículo</h3>
+          <div class="preview-emoji" id="preview-emoji">🌸</div>
+          <img class="preview-img" id="preview-img" alt="Preview">
+          <div id="form-alert" class="alert"></div>
+          <form id="item-form">
+            <input type="hidden" id="item-id">
+            <div class="form-group">
+              <label class="form-label">Título *</label>
+              <input class="form-control" type="text" id="titulo" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Descripción</label>
+              <textarea class="form-control" id="descripcion" rows="3" style="resize:vertical"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Precio (MXN)</label>
+              <input class="form-control" type="number" id="precio" min="0" step="0.01" value="0">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Categoría</label>
+              <select class="form-control" id="categoria">
+                <option>Rosas</option><option>Tulipanes</option><option>Lirios</option>
+                <option>Orquídeas</option><option>Girasoles</option><option>Flores de Campo</option>
+                <option>Aromáticas</option><option>Arreglos</option><option>Crisantemos</option>
+                <option>Peonías</option><option>General</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Temporada</label>
+              <input class="form-control" type="text" id="temporada" placeholder="Ej: Primavera, Todo el año">
+            </div>
+            <div class="form-group">
+              <label class="form-label">URL de imagen (opcional)</label>
+              <input class="form-control" type="url" id="imagen_url" placeholder="https://...">
+            </div>
+            <div class="form-group" id="disponible-group" style="display:flex;align-items:center;gap:.6rem">
+              <input type="checkbox" id="disponible" checked style="width:18px;height:18px;accent-color:var(--rose)">
+              <label class="form-label" for="disponible" style="margin-bottom:0;cursor:pointer">Disponible</label>
+            </div>
+            <div style="display:flex;gap:.6rem;margin-top:1rem">
+              <button type="submit" class="btn btn-primary" id="save-btn" style="flex:1">Guardar</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="cancel-btn">Cancelar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div class="modal-overlay" id="change-pass-modal">
+    <div class="modal-box glass">
+      <div class="modal-header">
+        <h3>🔑 Cambiar Contraseña</h3>
+        <button class="modal-close" id="close-pass-modal">×</button>
+      </div>
+      <div id="change-pass-alert" class="alert"></div>
+      <form id="change-pass-form">
+        <div class="form-group">
+          <label class="form-label">Contraseña actual</label>
+          <input class="form-control" type="password" id="cp-actual" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nueva contraseña</label>
+          <input class="form-control" type="password" id="cp-nueva" placeholder="Mínimo 8 caracteres" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirmar nueva contraseña</label>
+          <input class="form-control" type="password" id="cp-confirm" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:.8rem" id="cp-btn">Actualizar contraseña</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="js/app.js"></script>
+  <script src="js/editor.js"></script>
+</body>
+</html>

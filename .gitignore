@@ -1,0 +1,17 @@
+# Credenciales y archivos de configuración
+config/db.php
+
+# PHP / Servidor
+error_log
+php_errors.log
+.htaccess
+
+# Sistema / IDE
+# .vscode/
+# .idea/
+.DS_Store
+Thumbs.db
+
+# Temporales
+/tmp/
+*.tmp

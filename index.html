@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Florería Bloom — Gestión de Roles y Permisos</title>
+  <meta name="description" content="Sistema de autenticación y autorización basado en roles para Florería Bloom.">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .hero { min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2rem; }
+    .hero-content { max-width: 680px; }
+    .hero-icon { font-size: 5rem; display: block; margin-bottom: 1.5rem; filter: drop-shadow(0 0 30px rgba(255,107,157,0.7)); animation: float 3s ease-in-out infinite; }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+    .hero-title { font-size: clamp(2.2rem, 6vw, 3.8rem); font-weight: 800; line-height: 1.15; margin-bottom: 1rem; }
+    .hero-title span { background: linear-gradient(135deg, var(--rose), var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .hero-desc { font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 2.5rem; line-height: 1.7; }
+    .hero-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .features { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 1rem; max-width: 900px; margin: 4rem auto 0; padding: 0 1.5rem; }
+    .feature-card { padding: 1.5rem; border-radius: var(--radius); background: rgba(255,255,255,0.04); border: 1px solid var(--border); text-align: center; }
+    .feature-icon { font-size: 2rem; margin-bottom: .75rem; }
+    .feature-title { font-size: .95rem; font-weight: 700; margin-bottom: .4rem; }
+    .feature-desc { font-size: .8rem; color: var(--text-secondary); }
+  </style>
+</head>
+<body>
+  <main class="hero">
+    <div>
+      <div class="hero-content">
+        <span class="hero-icon">🌸</span>
+        <h1 class="hero-title">Florería <span>Bloom</span></h1>
+        <p class="hero-desc">Sistema completo de autenticación y autorización basado en roles. Administra usuarios, roles, permisos y catálogo floral desde un solo lugar.</p>
+        <div class="hero-buttons">
+          <a href="login.html" class="btn btn-primary btn-lg">🔐 Iniciar Sesión</a>
+          <a href="register.html" class="btn btn-secondary btn-lg">✨ Crear Cuenta</a>
+        </div>
+      </div>
+      <div class="features">
+        <div class="feature-card glass">
+          <div class="feature-icon">👑</div>
+          <div class="feature-title">Administrador</div>
+          <div class="feature-desc">Acceso total: usuarios, roles, permisos y auditoría.</div>
+        </div>
+        <div class="feature-card glass">
+          <div class="feature-icon">✏️</div>
+          <div class="feature-title">Editor</div>
+          <div class="feature-desc">Crea y edita el catálogo floral de la tienda.</div>
+        </div>
+        <div class="feature-card glass">
+          <div class="feature-icon">👁️</div>
+          <div class="feature-title">Usuario Regular</div>
+          <div class="feature-desc">Explora el catálogo de flores y productos.</div>
+        </div>
+        <div class="feature-card glass">
+          <div class="feature-icon">📋</div>
+          <div class="feature-title">Auditoría</div>
+          <div class="feature-desc">Historial de accesos y acciones en el sistema.</div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="js/app.js"></script>
+  <script>
+    // Si ya hay sesión activa, redirigir al dashboard
+    (async () => {
+      const ok = await loadSession();
+      if (ok) window.location.href = 'dashboard.html';
+    })();
+  </script>
+</body>
+</html>
